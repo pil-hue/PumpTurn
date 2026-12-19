@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en"><head>
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta charset="utf-8">
+<title>Download PumpTurn</title>
+<link rel="stylesheet" href="/app.css">
+<style>
+main{width:min(720px,92%);margin:clamp(20px,7vh,88px) auto}
+.intro{background:#e6f6e9;position:relative;isolation:isolate;overflow:hidden;border-radius:20px;padding:34px;margin:20px 0}
+.intro .heroArt{width:64%}
+h1{color:#104e38}
+article{display:flex;justify-content:space-between;align-items:center;gap:20px;margin:14px 0}
+.articleText{max-width:420px}
+.card p{margin-top:7px;color:#536359}
+.btn{text-decoration:none;display:inline-flex;justify-content:center;align-items:center;white-space:nowrap}
+.note{color:#586961;font-size:.94rem;line-height:1.6}
+a{color:#106344;font-weight:650}
+@media(max-width:680px){article{display:block}.intro{padding:25px 22px 100px}.intro .heroArt{width:100%;height:130px}.btn{display:flex;margin-top:18px}.articleText{max-width:none}}
+</style></head>
+<body><main>
+<section class="intro"><div class="heroArt"></div><h1>Download<br>PumpTurn</h1></section>
+<article class="card"><div class="articleText"><h2>Offline demo</h2><p>Open the HTML file in a desktop browser to try PumpTurn without an internet connection or installation.</p></div>
+<a class="btn" download="PumpTurn.html" href="/downloads/PumpTurn.html">Download HTML</a></article>
+<article class="card"><div class="articleText"><h2>Complete project</h2><p>Includes the offline demo, frontend, backend, database schema, automated tests and setup guide.</p></div>
+<a class="btn white" download="PumpTurn.zip" href="/downloads/PumpTurn.zip">Download ZIP</a></article>
+<p class="note">Both downloads start with sample records. Changes stay in your browser when local file storage is available. SMS and calls are simulated.</p>
+<a href="/">Open PumpTurn online</a></main></body></html>
