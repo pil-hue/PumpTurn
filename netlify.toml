@@ -2,5 +2,17 @@
 
 [build]
   command = "npm run build"
-  publish = "dist"
+  publish = "dist/public"
   environment = { NODE_VERSION = "24" }
+
+# After deploying the Cloudflare Worker (`npx wrangler deploy`), uncomment and set your Worker URL:
+# [[redirects]]
+#   from = "/api/*"
+#   to = "https://pumpturn.YOUR-SUBDOMAIN.workers.dev/api/:splat"
+#   status = 200
+#   force = true
+
+[[redirects]]
+  from = "/board"
+  to = "/index.html"
+  status = 200

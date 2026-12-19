@@ -16,6 +16,12 @@ await esbuild.build({entryPoints:['src/worker.js'],bundle:true,minify:true,platf
 }}]})
 if(existsSync('.openai/hosting.json'))await cp('.openai/hosting.json','dist/.openai/hosting.json')
 if(existsSync('drizzle'))await cp('drizzle','dist/drizzle',{recursive:true})
+for(const [route,[,encoded]] of Object.entries(files)){
+ const rel=route==='/'?'index.html':route==='/downloads'?'downloads/index.html':route.slice(1)
+ const out='dist/public/'+rel
+ await mkdir(out.slice(0,out.lastIndexOf('/')),{recursive:true})
+ await writeFile(out,Buffer.from(encoded,'base64'))
+}
 const worker=(await import('./dist/server/index.js')).default
 for(const url of Object.keys(files)){
  const response=await worker.fetch(new Request('http://localhost'+url),{})
