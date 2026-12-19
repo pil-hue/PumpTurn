@@ -4,8 +4,8 @@ import {readFile,writeFile,mkdir} from 'node:fs/promises'
 import {resolve} from 'node:path'
 
 const entries=[
- 'README.md','.gitignore','build.mjs','dev.mjs','local-db.mjs','package-demo.mjs','package.json','package-lock.json',
- 'drizzle/0000_village_history.sql','src/actions.js','src/api.js','src/app.jsx','src/client.js','src/downloads.html',
+ 'README.md','.gitignore','build.mjs','dev.mjs','local-db.mjs','package-demo.mjs','package.json','package-lock.json','wrangler.toml',
+ 'drizzle/0000_village_history.sql','drizzle/0001_users.sql','src/actions.js','src/api.js','src/app.jsx','src/auth.js','src/client.js','src/downloads.html',
  'src/format.js','src/model.js','src/offline.js','src/pdf.js','src/plan.js','src/pump.webp','src/style.css','src/words.js',
  'src/worker.js','tests/engine.test.js','tests/pdf.test.js','tests/system.test.js','tests/download.test.js'
 ]

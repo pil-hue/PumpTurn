@@ -53,3 +53,4 @@ export async function post(current,a){
  return load()
 }
 export const boardOnly=!!boardGroup
+export const login=async()=>({ok:true}),register=async()=>({ok:true}),logout=async()=>{}

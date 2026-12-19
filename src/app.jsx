@@ -3,7 +3,7 @@ import {createRoot} from 'react-dom/client'
 import {House,CalendarDays,BookOpen,LayoutDashboard,Globe2,Bell,ChevronDown,ChevronRight,ChevronLeft,MapPin,Plus,TriangleAlert,CalendarClock,Clock3,ClockAlert,ClockArrowUp,Sprout,Volume2,VolumeX,Check,CheckCheck,CircleCheck,CloudRain,History,Droplet,Droplets,CalendarCheck,UsersRound,Phone,PhoneCall,PhoneOff,MessageSquareText,Send,ShieldCheck,Settings2,SlidersHorizontal,UserRoundPlus,X,Printer,FileDown,UserRound,Radio,Sun,ClipboardList,RefreshCw,Info,Zap,ReceiptText,Undo2,Power,Headset,ListOrdered,NotebookTabs,BadgeCheck} from 'lucide-react'
 import {makeDemo,DAY,WEEK,midnight,monday,dateISO,parseDay,timeVal,hhmm,active,member,upcoming,account,impact,loss,used,waiting,free,sum,channels,languages} from './model.js'
 import {plan} from './plan.js'
-import {load,post,switchGroup,boardOnly,openBoard,prefs as localStorage} from './client.js'
+import {load,post,switchGroup,boardOnly,openBoard,login,register,logout,prefs as localStorage} from './client.js'
 import {format} from './format.js'
 import {downloadWeek} from './pdf.js'
 import './style.css'
@@ -21,15 +21,35 @@ function Status({value}){
  return <span className={'badge b'+statuses.indexOf(value)}>{value==='Confirmed'?<CircleCheck size={15}/>:<i/>}{t(value)}</span>
 }
 function Logo(){return <span className="brand"><svg width="35" height="40" viewBox="0 0 38 44" fill="none"><path fill="currentColor" d="M19 1C17 7 2 18 2 27a17 16 0 0 0 34 0C36 18 23 8 19 1Z"/><path d="M3 22c10 2 20 9 24 18M2 29c7 1 14 6 17 14M17 28c4-4 12-7 17-7M23 33c3-3 9-5 13-5" stroke="white" strokeWidth="2.4"/></svg>PumpTurn</span>}
+function AuthGate({onSuccess}){
+ const [mode,setMode]=state('login'),[username,setUser]=state(''),[password,setPass]=state(''),[msg,setMsg]=state(''),[busy,setBusy]=state(false)
+ async function submit(e){
+  e.preventDefault();if(busy)return
+  setMsg('');setBusy(true)
+  try{await (mode==='login'?login:register)(username,password);onSuccess()}
+  catch(ex){setMsg(ex.message)}
+  finally{setBusy(false)}
+ }
+ return <div className="loading"><Logo/><form className="card" style={{width:'min(360px,92vw)',textAlign:'left'}} onSubmit={submit}>
+  <h2>{mode==='login'?'Sign in to PumpTurn':'Create PumpTurn account'}</h2>
+  <label>Username<input name="username" required minLength={3} maxLength={40} autoComplete="username" value={username} onChange={e=>setUser(e.target.value)}/></label>
+  <label>Password<input name="password" type="password" required minLength={8} maxLength={128} autoComplete={mode==='login'?'current-password':'new-password'} value={password} onChange={e=>setPass(e.target.value)}/></label>
+  {msg&&<p className="error" role="alert">{msg}</p>}
+  <div className="row" style={{marginTop:12}}>
+   <button type="submit" className="btn" disabled={busy}>{mode==='login'?'Sign in':'Create account'}</button>
+   <button type="button" className="btn white" onClick={()=>{setMode(mode==='login'?'register':'login');setMsg('')}}>{mode==='login'?'New account':'Have an account'}</button>
+  </div>
+ </form></div>
+}
 function App(){
- const [s,set]=state(),[err,error]=state(''),[busy,lock]=state(false),[page,show]=state('Home'),[modal,open]=state(null),[lang,locale]=state(localStorage.lang||'en'),[fid,select]=state(localStorage.fid||'F001'),[toast,note]=state(''),[day,choose]=state(),[admin,tab]=state('Requests'),[menu,drop]=state(''),[speaking,speakState]=state(false)
- const read=()=>load().then(d=>{set(d);error('')}).catch(()=>error('Could not load. Please retry.'))
+ const [s,set]=state(),[err,error]=state(''),[authNeeded,setAuthNeeded]=state(false),[busy,lock]=state(false),[page,show]=state('Home'),[modal,open]=state(null),[lang,locale]=state(localStorage.lang||'en'),[fid,select]=state(localStorage.fid||'F001'),[toast,note]=state(''),[day,choose]=state(),[admin,tab]=state('Requests'),[menu,drop]=state(''),[speaking,speakState]=state(false)
+ const read=()=>load().then(d=>{set(d);setAuthNeeded(false);error('')}).catch(e=>{if(e?.status===401){setAuthNeeded(true);error('')}else error('Could not load. Please retry.')})
  useEffect(()=>{read();window.addEventListener('focus',read);return()=>window.removeEventListener('focus',read)},[])
  useEffect(()=>{if(!toast)return;const timer=setTimeout(()=>note(''),4000);return()=>clearTimeout(timer)},[toast])
  useEffect(()=>{localStorage.lang=lang;document.documentElement.lang=lang},[lang])
  useEffect(()=>{const close=()=>drop('');document.addEventListener('click',close);return()=>document.removeEventListener('click',close)},[])
  useEffect(()=>{error('');window.speechSynthesis?.cancel();speakState(false)},[modal,page])
- if(!s)return <div className="loading"><Logo/>{err?<><p>{err}</p><Button onClick={read}>Retry</Button></>:<span className="spinner"/>}</div>
+ if(!s)return authNeeded?<AuthGate onSuccess={read}/>:<div className="loading"><Logo/>{err?<><p>{err}</p><Button onClick={read}>Retry</Button></>:<span className="spinner"/>}</div>
  const {t,date,time,range,dur}=format(lang),today=midnight(s.now)
  if(boardOnly)return <C.Provider value={{s,lang,t,date,time,range,dur,today,day:day??today,choose}}><header><div className="wrap bar"><Logo/><div className="row">{languages.map(l=><button key={l} onClick={()=>locale(l)}>{names[l]}</button>)}</div></div></header><main className="wrap"><Schedule board/></main></C.Provider>
  const farmer=member(s,fid)?.active?member(s,fid):s.farmers.find(x=>x.active),f=farmer.id,next=upcoming(s,f)[0],acc=account(s,f)
@@ -68,7 +88,7 @@ function App(){
  {menu==='lang'&&<div className="dropdown">{languages.map(k=><button key={k} onClick={()=>locale(k)}>{names[k]}{k===lang&&<Check size={17}/>}</button>)}</div>}</div>
  <button className="notices" aria-label={t('Notifications')} onClick={()=>{localStorage['read'+f]=s.serial-1;pop('Notifications')}}><Bell size={23}/>{!!unread.length&&<i/>}</button>
  <div className="relative"><button className="profile" aria-label={t('Account menu')} onClick={toggle('me')} aria-expanded={menu==='me'}><span className="avatar">{initials(farmer.name)}</span><ChevronDown size={16}/></button>
- {menu==='me'&&<div className="dropdown"><strong>{farmer.name} · {f}</strong>{[['My profile',UserRound],['Switch farmer',UsersRound],['Register farmer',UserRoundPlus],['SMS & calls',Phone],['Admin',ShieldCheck],['Demo clock',Clock3]].map(([k,I])=><button key={k} onClick={()=>k==='Admin'?go(k):pop(k)}><I size={18}/>{t(k)}</button>)}</div>}</div></div>
+ {menu==='me'&&<div className="dropdown"><strong>{farmer.name} · {f}</strong>{[['My profile',UserRound],['Switch farmer',UsersRound],['Register farmer',UserRoundPlus],['SMS & calls',Phone],['Admin',ShieldCheck],['Demo clock',Clock3]].map(([k,I])=><button key={k} onClick={()=>k==='Admin'?go(k):pop(k)}><I size={18}/>{t(k)}</button>)}{s.authMode==='cookie'&&<button onClick={logout}><Undo2 size={18}/>Sign out</button>}</div>}</div></div>
  </div></header>
  <main className="wrap">{page==='Home'?<Home/>:page==='Water history'?<HistoryPage/>:page==='Admin'?<Admin/>:<Schedule board={page==='Village board'}/>}</main>
  <footer className="wrap"><span>{t('Demo clock')} · {date(s.now)} · {time(s.now)} IST</span><div className="row wraprow">{[['SMS & calls',Phone],['Switch farmer',UsersRound],['Demo clock',Clock3],['Admin',ShieldCheck]].map(([k,I])=><Button kind="text" key={k} icon={I} onClick={()=>k==='Admin'?go('Admin'):pop(k)}>{t(k)}</Button>)}</div></footer>
